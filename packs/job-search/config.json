@@ -1,0 +1,43 @@
+{
+  "write_role": "preparer",
+  "write_role_triggers": [
+    "drafter"
+  ],
+  "role_watches": {
+    "drafter": [
+      "scout"
+    ]
+  },
+  "roles": {
+    "scout": {
+      "tools": "WebSearch,WebFetch,Read,Bash",
+      "restricted": false,
+      "model": "sonnet",
+      "budget_usd": "3.00"
+    },
+    "screener": {
+      "tools": "Read,Grep,Glob",
+      "restricted": true,
+      "model": "haiku",
+      "budget_usd": "0.50"
+    },
+    "drafter": {
+      "tools": "Read,Grep,Glob",
+      "restricted": true,
+      "model": "sonnet",
+      "budget_usd": "1.50"
+    },
+    "fact_checker": {
+      "tools": "Read,Grep,Glob",
+      "restricted": true,
+      "model": "sonnet",
+      "budget_usd": "1.00"
+    },
+    "preparer": {
+      "tools": "Read,Write,Edit,Grep,Glob",
+      "restricted": true,
+      "model": "haiku",
+      "budget_usd": "0.50"
+    }
+  }
+}

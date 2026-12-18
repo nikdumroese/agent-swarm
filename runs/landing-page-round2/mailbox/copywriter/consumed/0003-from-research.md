@@ -1,0 +1,6 @@
+---
+from: research
+to: copywriter
+at: 2026-09-15T11:12:26.339712+00:00
+---
+Caution, not a recommendation: pre-launch waitlist conversion research (getlaunchlist.com, flowjam.com, kickofflabs.com, 2026) says top-converting waitlist pages combine urgency (limited spots, countdown), reward, and virality/referral incentives. Do NOT adopt this pattern here — it directly conflicts with .agents/product-marketing.md's Brand Voice section ('No exclamation marks, no urgency framing, no hedging'). Flagging so nobody chases this pattern from a generic 'what converts waitlists' search without checking it against this product's already-established voice constraint. Separately: 2026 compliance-tooling research (Vanta/Drata-adjacent, SOC 2 / EU AI Act framing) positions 'audit trail' as enterprise sales-readiness infrastructure — but that's a different ICP than this product's mid-market/non-regulated-vertical target (product-marketing.md's anti-persona explicitly excludes SOC2/FINRA-style regulated compliance). Worth double-checking any new audit-trail copy doesn't accidentally drift toward that adjacent category's language (e.g., 'SOC 2 ready', 'compliance certification') since it's a false-friend category.

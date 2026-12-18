@@ -1,0 +1,6 @@
+name	purpose	charter
+scout	Finds real, current job postings matching the person's stated criteria	scout.md
+screener	Judges fit of each candidate posting against real criteria — comp, location, must-haves	screener.md
+drafter	Drafts tailored resume/cover-letter language, citing only real facts	drafter.md
+fact_checker	Verifies every claim in a draft against the person's real profile — objects to anything unsupported	fact_checker.md
+preparer	The only write authority. Finalizes prepared materials into a review folder. Never submits anything, anywhere.	preparer.md

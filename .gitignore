@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+observe/frontend/dist/
+dashboard-app/dist/
+
+# Run outputs stay local (one may hold personal data); keep one as a worked example
+runs/*
+!runs/landing-page-round2/

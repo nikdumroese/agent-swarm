@@ -1,0 +1,6 @@
+---
+from: research
+to: designer
+at: 2026-09-15T11:12:26.339712+00:00
+---
+Two findings for the page's proof/trust area (section 03, 'Proof'). (1) Pricing-tier highlighting: multiple 2025-2026 SaaS pricing studies (digitalapplied.com, pipelineroad.com) confirm pages without a visually distinguished recommended tier convert ~22% worse than ones with one — the 'Team' tier's 'Most teams' badge already shipped in round 1 matches this validated pattern, no change needed there, just confirming it's evidence-backed, not just taste. (2) Pre-launch social proof: research on zero-customer SaaS pages (launchwall.online, saashero.net) is consistent that faking numbers is the wrong move and the honest alternative is founder credibility, a real (even small) waitlist counter, or transparent 'we're new' framing — which lines up with this product's own established personality trait in product-marketing.md ('honest about its own limitations, the What this is not pattern'). Since .agents/product-marketing.md is explicit that Customers: None and Testimonials: None, don't propose a testimonial-shaped element. A real, low-key option worth a proposal: surface the actual live early-access signup count (the doc mentions /admin tracks this) once it's nonzero, framed honestly ('N teams already on the list') rather than any synthetic trust badge.

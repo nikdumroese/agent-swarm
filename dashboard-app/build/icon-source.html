@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;width:1024px;height:1024px;background:transparent;}
+  svg{display:block;}
+</style>
+</head>
+<body>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#09090b"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <!-- five nodes in a mesh, no single center hub -- visual metaphor for a
+       decentralized swarm with no orchestrator -->
+  <g stroke="#71717a" stroke-width="10" stroke-linecap="round">
+    <line x1="512" y1="290" x2="710" y2="430"/>
+    <line x1="710" y1="430" x2="632" y2="660"/>
+    <line x1="632" y1="660" x2="392" y2="660"/>
+    <line x1="392" y1="660" x2="314" y2="430"/>
+    <line x1="314" y1="430" x2="512" y2="290"/>
+    <line x1="512" y1="290" x2="632" y2="660"/>
+    <line x1="710" y1="430" x2="392" y2="660"/>
+  </g>
+  <g fill="#fafafa">
+    <circle cx="512" cy="290" r="52"/>
+    <circle cx="710" cy="430" r="52"/>
+    <circle cx="632" cy="660" r="52"/>
+    <circle cx="392" cy="660" r="52"/>
+    <circle cx="314" cy="430" r="52"/>
+  </g>
+</svg>
+</body></html>

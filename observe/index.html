@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swarm Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc; --panel: #ffffff; --panel-2: #f1f5f9; --border: #e2e8f0;
+    --text: #0f172a; --muted: #64748b;
+    --primary: #2563eb; --primary-dim: #eff6ff; --primary-text: #1d4ed8;
+    --ok: #16a34a; --ok-dim: #f0fdf4; --ok-text: #15803d;
+    --err: #dc2626; --err-dim: #fef2f2; --err-text: #b91c1c;
+    --warn: #d97706; --warn-dim: #fffbeb; --warn-text: #b45309;
+    --radius: 8px;
+    --shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 20px -12px rgba(15,23,42,.12);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.55 "Fira Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  code, .mono, .pid, .ts, .cost { font-family: "Fira Code", ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  #app { display: grid; grid-template-columns: 200px 1fr; min-height: 100vh; }
+  @media (max-width: 800px) { #app { grid-template-columns: 1fr; } aside { display: none; } }
+
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border); padding: 16px 12px;
+    display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; height: 100vh;
+  }
+  aside .brand { font-weight: 700; font-size: 14px; padding: 4px 10px 16px; color: var(--primary-text); }
+  aside .run-id { font-size: 11px; color: var(--muted); padding: 0 10px 16px; word-break: break-all; }
+  .nav-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 10px; border-radius: var(--radius); border: none; background: none;
+    color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 500; text-align: left;
+    cursor: pointer; transition: background 150ms, color 150ms;
+  }
+  .nav-btn:hover { background: var(--panel); color: var(--text); }
+  .nav-btn.active { background: var(--primary-dim); color: var(--primary-text); }
+  .nav-count {
+    font-family: "Fira Code", monospace; font-size: 11px; background: var(--panel-2);
+    border-radius: 999px; padding: 1px 7px; color: var(--muted);
+  }
+  .nav-btn.active .nav-count { background: #dbeafe; color: var(--primary-text); }
+
+  main { padding: 20px 28px 60px; overflow-y: auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .view-header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+  .view-header h1 { font-size: 18px; margin: 0; }
+  .view-header .meta { color: var(--muted); font-size: 12.5px; }
+
+  h2.section { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin: 22px 0 10px; font-weight: 600; }
+  h2.section:first-of-type { margin-top: 0; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+  @media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 8px; box-shadow: var(--shadow);
+  }
+  .card.clickable { cursor: pointer; transition: border-color 150ms, box-shadow 150ms; }
+  .card.clickable:hover { border-color: #bfdbfe; box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 12px 28px -14px rgba(37,99,235,.25); }
+  .row { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+  .role { color: var(--primary-text); font-weight: 600; }
+  .ts { color: var(--muted); font-size: 11.5px; white-space: nowrap; }
+  .status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; }
+  .status-ok .status-dot { background: var(--ok); }
+  .status-error .status-dot { background: var(--err); }
+  .status-ok_with_warnings .status-dot { background: var(--warn); }
+  .status-ok .status-label { color: var(--ok-text); font-weight: 600; }
+  .status-error .status-label { color: var(--err-text); font-weight: 600; }
+  .status-ok_with_warnings .status-label { color: var(--warn-text); font-weight: 600; }
+  .summary { margin-top: 4px; color: var(--text); }
+  .pid { color: var(--primary-text); font-weight: 600; margin-right: 6px; font-size: 12.5px; }
+  .body-text { color: var(--muted); margin-top: 4px; font-size: 13px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px 10px; font-size: 12px; color: var(--muted); margin-right: 6px;
+  }
+  .badge.hot { border-color: #bfdbfe; color: var(--primary-text); background: var(--primary-dim); }
+  .empty { color: var(--muted); font-style: italic; font-size: 13px; }
+
+  .stage-pill {
+    display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: 11.5px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
+  }
+  .stage-sourced { background: var(--panel-2); color: var(--muted); }
+  .stage-passed_screening { background: var(--primary-dim); color: var(--primary-text); }
+  .stage-drafting { background: var(--warn-dim); color: var(--warn-text); }
+  .stage-draft_ready_to_finalize { background: var(--ok-dim); color: var(--ok-text); }
+  .stage-draft_needs_revision { background: var(--err-dim); color: var(--err-text); }
+  .stage-finalized { background: var(--ok-dim); color: var(--ok-text); }
+  .stage-rejected { background: var(--err-dim); color: var(--err-text); }
+
+  .job-card { padding: 16px 18px; }
+  .job-card h3 { margin: 0 0 2px; font-size: 15px; }
+  .job-card .company { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .job-card a { color: var(--primary-text); text-decoration: none; font-size: 12.5px; }
+  .job-card a:hover { text-decoration: underline; }
+  .job-actions { display: flex; gap: 8px; margin-top: 12px; }
+
+  button.btn {
+    font: inherit; font-size: 13px; font-weight: 600; border-radius: 6px; padding: 7px 14px;
+    cursor: pointer; border: 1px solid var(--border); background: var(--panel); color: var(--text);
+    transition: all 150ms;
+  }
+  button.btn:hover { border-color: #cbd5e1; background: var(--panel-2); }
+  button.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  button.btn.reject { border-color: #fecaca; color: var(--err-text); }
+  button.btn.reject:hover { background: var(--err-dim); border-color: var(--err); }
+  button.btn.approve { border-color: #bbf7d0; color: var(--ok-text); }
+  button.btn.approve:hover { background: var(--ok-dim); border-color: var(--ok); }
+  button.btn:disabled { opacity: .5; cursor: default; }
+
+  textarea.reject-reason {
+    width: 100%; min-height: 56px; margin-top: 8px; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; font: inherit; font-size: 13px;
+    display: none; resize: vertical;
+  }
+  textarea.reject-reason.open { display: block; }
+
+  #trace {
+    position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none;
+    align-items: center; justify-content: center; padding: 24px; z-index: 10;
+  }
+  #trace.open { display: flex; }
+  #trace .box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    max-width: 1100px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 18px 22px;
+  }
+  #trace pre {
+    white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px; font-family: "Fira Code", monospace; font-size: 12px;
+  }
+  #trace .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { #trace .cols { grid-template-columns: 1fr; } }
+
+  .application-view { margin-top: 10px; }
+  .application-view summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--primary); }
+  .application-view pre {
+    white-space: pre-wrap; word-break: break-word; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 6px; padding: 10px; font-family: "Fira Code", monospace; font-size: 12px; margin-top: 6px;
+  }
+  .application-view .file-label { font-size: 11px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); margin-top: 10px; }
+  .application-view .path { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .close-btn {
+    float: right; background: none; border: 1px solid var(--border); color: var(--text);
+    border-radius: 6px; padding: 5px 12px; cursor: pointer; font: inherit; font-size: 12.5px;
+  }
+
+  [role="status"].sr-toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--text); color: var(--bg);
+    border-radius: var(--radius); padding: 10px 16px; font-size: 13px;
+    box-shadow: 0 8px 24px -6px rgba(15,23,42,.35);
+    opacity: 0; transform: translateY(8px); transition: opacity 200ms, transform 200ms; z-index: 20;
+  }
+  [role="status"].sr-toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside>
+    <div class="brand">Swarm Ops</div>
+    <div class="run-id" id="run-id">—</div>
+    <button class="nav-btn active" data-view="overview" onclick="switchView('overview')">
+      <span>Overview</span>
+    </button>
+    <button class="nav-btn" data-view="jobs" onclick="switchView('jobs')">
+      <span>Jobs</span><span class="nav-count" id="nav-jobs-count">0</span>
+    </button>
+    <button class="nav-btn" data-view="approvals" onclick="switchView('approvals')">
+      <span>Approvals</span><span class="nav-count" id="nav-approvals-count">0</span>
+    </button>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="view active" id="view-overview">
+      <div class="view-header">
+        <h1>Overview</h1>
+        <span class="meta" id="activatable-summary"></span>
+      </div>
+      <div class="grid-2">
+        <div>
+          <h2 class="section">Timeline</h2>
+          <div id="timeline"></div>
+        </div>
+        <div>
+          <h2 class="section">Open proposals</h2>
+          <div id="proposals-open"></div>
+          <h2 class="section">Integrated</h2>
+          <div id="proposals-integrated"></div>
+          <h2 class="section">Done</h2>
+          <div id="proposals-done"></div>
+          <h2 class="section">Open tensions</h2>
+          <div id="tensions-open"></div>
+          <h2 class="section">Inbox depth</h2>
+          <div id="inboxes"></div>
+          <h2 class="section">Evals</h2>
+          <div id="evals"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JOBS -->
+    <section class="view" id="view-jobs">
+      <div class="view-header">
+        <h1>Jobs</h1>
+        <span class="meta">Every posting scout has found, and where it stands</span>
+      </div>
+      <div id="jobs-list"></div>
+    </section>
+
+    <!-- APPROVALS -->
+    <section class="view" id="view-approvals">
+      <div class="view-header">
+        <h1>Approvals</h1>
+        <span class="meta">In-flight jobs — reject to stop further work before more cost is spent, or mark reviewed to clear it from this queue</span>
+      </div>
+      <div id="approvals-list"></div>
+    </section>
+  </main>
+</div>
+
+<div id="trace">
+  <div class="box">
+    <button class="close-btn" onclick="closeTrace()">close</button>
+    <h2 class="section" id="trace-title">trace</h2>
+    <div class="cols">
+      <div><h2 class="section">Input bundle</h2><pre id="trace-input"></pre></div>
+      <div><h2 class="section">Output</h2><pre id="trace-output"></pre></div>
+    </div>
+  </div>
+</div>
+
+<div role="status" aria-atomic="true" class="sr-toast" id="toast"></div>
+
+<script>
+function esc(s) { return (s ?? "").toString().replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+function switchView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === "view-" + name));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+}
+
+let latestJobs = [], latestReviewed = {};
+
+async function poll() {
+  try {
+    const [state, events, evals, jobsResp] = await Promise.all([
+      fetch("/api/state").then(r => r.json()),
+      fetch("/api/events").then(r => r.json()),
+      fetch("/api/evals").then(r => r.json()),
+      fetch("/api/jobs").then(r => r.json()),
+    ]);
+    renderState(state);
+    renderTimeline(events);
+    renderEvals(evals);
+    latestJobs = jobsResp.jobs || [];
+    latestReviewed = jobsResp.reviewed || {};
+    renderJobs(latestJobs);
+    renderApprovals(latestJobs, latestReviewed);
+  } catch (e) {
+    document.getElementById("activatable-summary").textContent = "connection lost: " + e;
+  }
+}
+
+function renderState(s) {
+  document.getElementById("run-id").textContent = s.run_id;
+  const act = Object.keys(s.activatable || {});
+  document.getElementById("activatable-summary").innerHTML = act.length
+    ? act.map(r => `<span class="badge hot">${esc(r)} ready</span>`).join("")
+    : `<span class="badge">idle — nothing activatable</span>`;
+
+  renderProposalList("proposals-open", s.proposals.open);
+  renderProposalList("proposals-integrated", s.proposals.integrated);
+  renderProposalList("proposals-done", s.proposals.done);
+  renderTensionList("tensions-open", s.tensions.open);
+
+  const inboxHtml = Object.entries(s.inbox_depths || {})
+    .map(([r, n]) => `<span class="badge${n > 0 ? " hot" : ""}">${esc(r)}: ${n}</span>`)
+    .join(" ");
+  document.getElementById("inboxes").innerHTML = inboxHtml || '<div class="empty">none</div>';
+}
+
+function renderProposalList(elId, items) {
+  const el = document.getElementById(elId);
+  if (!items || !items.length) { el.innerHTML = '<div class="empty">none</div>'; return; }
+  el.innerHTML = items.map(p => `
+    <div class="card">
+      <div class="row"><span><span class="pid">${esc(p.id)}</span>${esc(p.title)}</span></div>
+      <div class="body-text">filed by ${esc(p.filed_by)} · <span class="ts">${esc(p.at)}</span></div>
+    </div>
+  `).join("");
+}
+
+function renderTensionList(elId, items) {
+  const el = document.getElementById(elId);
+  if (!items || !items.length) { el.innerHTML = '<div class="empty">none</div>'; return; }
+  el.innerHTML = items.map(t => `
+    <div class="card">
+      <div class="row"><span><span class="pid">${esc(t.id)}</span>${esc(t.title)}</span></div>
+      <div class="body-text">filed by ${esc(t.filed_by)}</div>
+    </div>
+  `).join("");
+}
+
+function renderEvals(ev) {
+  const el = document.getElementById("evals");
+  const cost = ev.total_cost_usd == null ? "unknown (pre-cost-tracking run)" : `$${ev.total_cost_usd.toFixed(4)}`;
+  const cpd = ev.cost_per_done_proposal_usd == null ? null : `$${ev.cost_per_done_proposal_usd.toFixed(4)}`;
+  const roleRows = Object.entries(ev.per_role || {}).map(([role, s]) => {
+    const avgCost = s.cost_usd_count ? `$${(s.cost_usd_total / s.cost_usd_count).toFixed(4)} avg` : "no cost data";
+    return `<div class="card">
+      <div class="row"><span class="role">${esc(role)}</span><span class="ts">${s.activations} activations</span></div>
+      <div class="body-text">ok=${s.ok||0} warn=${s.ok_with_warnings||0} err=${s.error||0} · <span class="cost">${avgCost}</span></div>
+    </div>`;
+  }).join("");
+  const objRows = (ev.objection_matrix || []).map(o => `
+    <div class="card">
+      <div class="body-text"><span class="role">${esc(o.objector)}</span> objected to <span class="role">${esc(o.proposal_owner)}</span>'s <span class="pid">${esc(o.proposal_id)}</span>: ${esc(o.reason_excerpt)}…</div>
+    </div>`).join("");
+  const summaryLines = [
+    `Total cost: <span class="cost">${cost}</span>${cpd ? ` · Cost per done proposal: <span class="cost">${cpd}</span>` : ""}`,
+    `Proposals: ${ev.proposal_lifecycle.open} open, ${ev.proposal_lifecycle.integrated} integrated, ${ev.proposal_lifecycle.done} done`,
+    `Duplicate items dropped (dedup_key): ${ev.duplicate_items_dropped}`,
+  ];
+  if (ev.proposals_blocked_by_open_objection.length) {
+    summaryLines.push(`Blocked by standing objection: ${ev.proposals_blocked_by_open_objection.map(esc).join(", ")}`);
+  }
+  el.innerHTML = [
+    `<div class="card"><div class="body-text">${summaryLines.join("<br>")}</div></div>`,
+    roleRows,
+    objRows ? `<h2 class="section">Objection matrix</h2>${objRows}` : "",
+  ].join("");
+}
+
+const STAGE_LABELS = {
+  sourced: "Sourced", passed_screening: "Passed screening", drafting: "Drafting",
+  draft_ready_to_finalize: "Ready to finalize", draft_needs_revision: "Needs revision",
+  finalized: "Finalized", rejected: "Rejected",
+};
+
+function jobCard(job, { withActions }) {
+  const stageLabel = STAGE_LABELS[job.stage] || job.stage;
+  const allObjections = [...(job.objections || []), ...(job.draft_objections || [])];
+  const objHtml = allObjections.length
+    ? `<div class="body-text">${allObjections.map(o => `<strong>${esc(o.role)}:</strong> ${esc(o.reason)}`).join("<br>")}</div>`
+    : "";
+  const reviewedBadge = latestReviewed[job.id] ? `<span class="badge">reviewed</span>` : "";
+  const actionable = withActions && job.stage !== "rejected" && job.stage !== "finalized";
+  const app = job.application;
+  const appHtml = app ? `
+    <details class="application-view">
+      <summary>View finalized application</summary>
+      ${Object.entries(app.files || {}).map(([name, text]) => `
+        <div class="file-label">${esc(name)}</div>
+        <pre>${esc(text)}</pre>
+      `).join("")}
+      <div class="path">${esc(app.path || "")}</div>
+    </details>
+  ` : (job.stage === "finalized" ? `<div class="body-text">(finalized, but no manifest.json found in applications/ — preparer's output predates manifest tracking)</div>` : "");
+  return `
+    <div class="card job-card" id="job-${esc(job.id)}">
+      <div class="row">
+        <div>
+          <h3>${esc(job.role) || "(role unspecified)"}</h3>
+          <div class="company">${esc(job.company)} · <span class="pid">${esc(job.id)}</span> ${reviewedBadge}</div>
+        </div>
+        <span class="stage-pill stage-${esc(job.stage)}">${esc(stageLabel)}</span>
+      </div>
+      ${job.source_url ? `<a href="${esc(job.source_url)}" target="_blank" rel="noopener">${esc(job.source_url)}</a>` : ""}
+      ${objHtml}
+      ${appHtml}
+      ${actionable ? `
+        <div class="job-actions">
+          <button class="btn approve" onclick="doApprove('${esc(job.id)}')">Looks good</button>
+          <button class="btn reject" onclick="toggleRejectBox('${esc(job.id)}')">Reject</button>
+        </div>
+        <textarea class="reject-reason" id="reject-reason-${esc(job.id)}" placeholder="Why? (required — becomes the recorded objection)"></textarea>
+        <div class="job-actions" id="reject-confirm-${esc(job.id)}" style="display:none;">
+          <button class="btn reject" onclick="doReject('${esc(job.id)}')">Confirm reject</button>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderJobs(jobs) {
+  document.getElementById("nav-jobs-count").textContent = jobs.length;
+  const el = document.getElementById("jobs-list");
+  if (!jobs.length) { el.innerHTML = '<div class="empty">scout hasn\'t found anything yet</div>'; return; }
+  el.innerHTML = jobs.map(j => jobCard(j, { withActions: true })).join("");
+}
+
+function renderApprovals(jobs, reviewed) {
+  const pending = jobs.filter(j => j.stage !== "rejected" && j.stage !== "finalized");
+  document.getElementById("nav-approvals-count").textContent = pending.length;
+  const el = document.getElementById("approvals-list");
+  if (!pending.length) { el.innerHTML = '<div class="empty">nothing needs review right now</div>'; return; }
+  const unreviewed = pending.filter(j => !reviewed[j.id]);
+  const reviewedOnes = pending.filter(j => reviewed[j.id]);
+  el.innerHTML = [
+    unreviewed.length ? `<h2 class="section">Needs a look</h2>${unreviewed.map(j => jobCard(j, { withActions: true })).join("")}` : "",
+    reviewedOnes.length ? `<h2 class="section">Reviewed, still in flight</h2>${reviewedOnes.map(j => jobCard(j, { withActions: true })).join("")}` : "",
+  ].join("");
+}
+
+function toggleRejectBox(jobId) {
+  const box = document.getElementById(`reject-reason-${jobId}`);
+  const confirm = document.getElementById(`reject-confirm-${jobId}`);
+  const opening = !box.classList.contains("open");
+  box.classList.toggle("open", opening);
+  confirm.style.display = opening ? "flex" : "none";
+  if (opening) box.focus();
+}
+
+async function doApprove(jobId) {
+  try {
+    await fetch("/api/mark_reviewed", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ job_id: jobId }),
+    });
+    toast(`Marked ${jobId} reviewed — it stays in the pipeline as-is.`);
+    poll();
+  } catch (e) { toast("Error: " + e); }
+}
+
+async function doReject(jobId) {
+  const reason = document.getElementById(`reject-reason-${jobId}`).value.trim();
+  if (!reason) { toast("A reason is required — that becomes the recorded objection."); return; }
+  try {
+    const r = await fetch("/api/reject", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ proposal_id: jobId, reason }),
+    });
+    const data = await r.json();
+    if (data.error) { toast("Error: " + data.error); return; }
+    toast(`Rejected ${jobId} — the pipeline stops processing it.`);
+    poll();
+  } catch (e) { toast("Error: " + e); }
+}
+
+function renderTimeline(events) {
+  const el = document.getElementById("timeline");
+  if (!events.length) { el.innerHTML = '<div class="empty">no activations yet</div>'; return; }
+  el.innerHTML = events.slice().reverse().map(e => {
+    // e.trace is the real trace file number this event recorded — not
+    // guessed from list position. Older events (from before this field
+    // existed) have no trace number; openTrace handles that gracefully.
+    const n = e.trace;
+    return `
+    <div class="card clickable" onclick="openTrace(${n ?? 'null'}, '${esc(e.role)}')">
+      <div class="row">
+        <span class="role">${esc(e.role)}</span>
+        <span class="ts">${esc(e.ts)}</span>
+      </div>
+      <div class="summary status-${esc(e.status)}"><span class="status-dot"></span><span class="status-label">${esc(e.status)}</span> — ${esc(e.log_summary)}</div>
+    </div>`;
+  }).join("");
+}
+
+async function openTrace(n, role) {
+  const box = document.getElementById("trace");
+  document.getElementById("trace-title").textContent = n == null ? `${role} (no trace number recorded)` : `#${n} — ${role}`;
+  document.getElementById("trace-input").textContent = "loading…";
+  document.getElementById("trace-output").textContent = "loading…";
+  box.classList.add("open");
+  if (n == null) {
+    document.getElementById("trace-input").textContent = "(this activation predates trace-number tracking — no reliable trace lookup possible)";
+    document.getElementById("trace-output").textContent = "";
+    return;
+  }
+  try {
+    const r = await fetch(`/api/trace/${n}`);
+    if (!r.ok) { document.getElementById("trace-input").textContent = "(no trace saved for this activation — likely from the pre-runtime manual-dispatch workflow)"; document.getElementById("trace-output").textContent = ""; return; }
+    const t = await r.json();
+    document.getElementById("trace-input").textContent = t.input || "(none)";
+    document.getElementById("trace-output").textContent = t.output ? JSON.stringify(t.output.result, null, 2) : "(none)";
+  } catch (e) {
+    document.getElementById("trace-input").textContent = "error: " + e;
+  }
+}
+function closeTrace() { document.getElementById("trace").classList.remove("open"); }
+
+poll();
+setInterval(poll, 3000);
+</script>
+</body>
+</html>

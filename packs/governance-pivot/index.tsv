@@ -1,0 +1,5 @@
+name	purpose	charter
+research	External evidence + existing-codebase survey for the multi-agent governance pivot	research.md
+architect	Proposes one plan-milestone or research-addendum item at a time, grounded in research/an existing plan doc, for engineer to implement	architect.md
+critic	Pressure-tests every proposal and every shipped diff for evidence-grounding, feasibility, and spec match	critic.md
+engineer	Implements whatever architect proposes once integrated (code or docs-only, per the run's OBJECTIVE.md); the only write authority	engineer.md

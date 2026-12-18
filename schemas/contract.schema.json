@@ -1,0 +1,69 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["role", "log_summary"],
+  "properties": {
+    "role": { "type": "string" },
+    "read": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "messages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["to", "body"],
+        "properties": {
+          "to": { "type": "string" },
+          "body": { "type": "string" }
+        }
+      }
+    },
+    "tensions_filed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "body"],
+        "properties": {
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "dedup_key": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "proposals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "body"],
+        "properties": {
+          "title": { "type": "string" },
+          "body": { "type": "string" },
+          "tension_ref": { "type": ["string", "null"] },
+          "source_proposal": { "type": ["string", "null"] },
+          "dedup_key": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "objections": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["proposal_id", "reason"],
+        "properties": {
+          "proposal_id": { "type": "string" },
+          "reason": { "type": "string" }
+        }
+      }
+    },
+    "implemented_proposals": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "log_summary": { "type": "string" }
+  }
+}

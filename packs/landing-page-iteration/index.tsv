@@ -1,0 +1,6 @@
+name	purpose	charter
+research	Best-practice, competitor, and design-inspiration research	research.md
+copywriter	Messaging and copy proposals, bounded by the target repo's own brand voice	copywriter.md
+designer	Visual-direction proposals	designer.md
+engineer	Implements integrated proposals into the target repo; the only write authority	engineer.md
+critic	Brand, accessibility, and consistency QA on what's live	critic.md

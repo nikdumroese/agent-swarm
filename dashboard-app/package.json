@@ -1,0 +1,27 @@
+{
+  "name": "agent-swarm-dashboard",
+  "version": "1.0.0",
+  "description": "Desktop app wrapper for the agent-swarm observability dashboard \u2014 spawns the local Python server and shows it in a native window.",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^44.4.1",
+    "electron-builder": "^26.0.16"
+  },
+  "build": {
+    "appId": "com.nikdumroese.agent-swarm-dashboard",
+    "productName": "Agent Swarm Dashboard",
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": "dmg",
+      "icon": "build/icon.icns"
+    },
+    "files": [
+      "main.js"
+    ]
+  }
+}

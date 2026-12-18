@@ -1,0 +1,10 @@
+{
+  "write_role": "engineer",
+  "write_role_triggers": ["architect"],
+  "roles": {
+    "research":  { "tools": "WebSearch,WebFetch,Read,Grep,Glob", "restricted": false, "model": "sonnet", "budget_usd": "4.00" },
+    "architect": { "tools": "Read,Grep,Glob",                     "restricted": true,  "model": "sonnet", "budget_usd": "2.00" },
+    "critic":    { "tools": "Read,Grep,Glob",                     "restricted": true,  "model": "sonnet", "budget_usd": "1.50" },
+    "engineer":  { "tools": "Read,Write,Edit,Bash,Grep,Glob",     "restricted": true,  "model": "sonnet", "budget_usd": "4.00" }
+  }
+}
